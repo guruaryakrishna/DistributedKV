@@ -1,4 +1,5 @@
 #include<iostream>
+#include"parseresult.h"
 using namespace std;
 
 int main()
