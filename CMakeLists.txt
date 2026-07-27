@@ -9,6 +9,7 @@ add_executable(
     DistributedKV
     src/main.cpp
     src/command.cpp
+    src/parser.cpp
 )
 
 target_include_directories(

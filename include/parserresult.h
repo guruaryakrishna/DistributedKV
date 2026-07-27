@@ -6,20 +6,20 @@ class ParseResult
 {
     private:
         bool success;
-        std::string error_message;
+        std::optional<std::string> error_message;
         std::optional<Command> command;
     public:
-        ParseResult(bool success,const std::string& error_message,std::optional<Command> command)
+        ParseResult(bool success,const std::optional<std::string> error_message,std::optional<Command> command)
         {
             this->success=success;
-            this->error_message=error_message;
+            if(error_message!=std::nullopt) this->error_message=error_message;
             this->command=command;
         }
         bool get_success() const
         {
             return success;
         }
-        const std::string& get_error_message() const
+        const std::optional<std::string> get_error_message() const
         {
             return error_message;
         }

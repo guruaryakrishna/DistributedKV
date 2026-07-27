@@ -1,13 +1,14 @@
 #include"command.h"
+#include<optional>
 
 Command::Command(CommandType command_type,
             const std::string& key,
-            const std::string& value,
+            std::optional<std::string> value,
             const std::string& request_id)
         {
             this->commandtype=command_type;
             this->Key=key;
-            this->Value=value;
+            if(value!=std::nullopt) this->Value=value;
             this->RequestID=request_id;
         }
 
@@ -23,7 +24,7 @@ const std::string& Command::getRequestID() const
 {
     return this->RequestID;
 }
-const std::string& Command::getValue() const
+const std::optional<std::string>& Command::getValue() const
 {
     return this->Value;
 }
