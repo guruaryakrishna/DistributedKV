@@ -19,11 +19,11 @@ class ParseResult
         {
             return success;
         }
-        const std::optional<std::string> get_error_message() const
+        const std::optional<std::string>& get_error_message() const
         {
             return error_message;
         }
-        const std::optional<Command> get_command() const
+        const std::optional<Command>& get_command() const
         {
             return command;
         }

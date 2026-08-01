@@ -36,18 +36,21 @@ std::vector<std::string> Parser::tokenizer(const std::string& request)
 ParseResult Parser::parse(const std::string &request)
 {
     std::vector<std::string> tokens=tokenizer(request);
-    if(tokens.size()>3||tokens.size()<2)
+    if(tokens.size()>3)
     {
         std::string error_messages="Too many keywords.";
-        ParseResult parseresult(false,error_messages,std::nullopt);
-        return parseresult;
+        return ParseResult(false,error_messages,std::nullopt);
+    }
+    if(tokens.size()<2)
+    {
+        std::string error_message="Too few arguments";
+        return ParseResult(false,error_message,std::nullopt);
     }
     std::optional<CommandType> commandtype=get_commandtype(tokens[0]);
     if(commandtype==std::nullopt)
     {
         std::string error_message="No such Command type exist.";
-        ParseResult parseresult(false,error_message,std::nullopt);
-        return parseresult;
+        return ParseResult(false,error_message,std::nullopt);
     }
     static const std::unordered_map<CommandType,int> ValidateMap=
     {
@@ -56,11 +59,6 @@ ParseResult Parser::parse(const std::string &request)
         {CommandType::DELETE,2}
     };
     auto it=ValidateMap.find(*commandtype);
-    if(it==ValidateMap.end())
-    {
-        return ParseResult(false,"Command validation missing.",std::nullopt);
-    }
-
     if(it->second==tokens.size())
     {
         std::optional<std::string> value;
@@ -70,16 +68,13 @@ ParseResult Parser::parse(const std::string &request)
             value=tokens[2];
         }
         Command command(*commandtype,tokens[1],value,request_id);
-        ParseResult parseresult(true,std::nullopt,command);
-        return parseresult;
+        return ParseResult(true,std::nullopt,command);
     }
     else if(it->second > tokens.size())
     {
         std::string error_message="less number of keywords";
-        ParseResult parseresult(false,error_message,std::nullopt);
-        return parseresult;
+        return ParseResult(false,error_message,std::nullopt);
     }
     std::string error_message="more number of arguments";
-    ParseResult parseresult(false,error_message,std::nullopt);
-    return parseresult;
+    return ParseResult(false,error_message,std::nullopt);
 }

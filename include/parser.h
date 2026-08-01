@@ -1,6 +1,7 @@
 #pragma once
 #include"parserresult.h"
 #include"command.h"
+#include<string>
 #include<vector>
 
 class Parser
