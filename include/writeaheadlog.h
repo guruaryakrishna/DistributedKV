@@ -1,6 +1,8 @@
 #pragma once
+#include<fstream>
 #include<vector>
 #include<string>
+#include<cstdint>
 #include"command.h"
 
 class WriteAheadLog
@@ -8,11 +10,18 @@ class WriteAheadLog
     private:
         std::ofstream file;
         std::string filename;
-        std::vector<char> serialize(const Command& command);
-        Command deserialize(const std::string& )
+
+        std::vector<char> serializeWithValue(const Command& command);
+        std::vector<char> serializeWithoutValue(const Command& command);
+
+        Command deserializeWithValue(std::ifstream& input);
+        Command deserializeWithoutValue(std::ifstream& input);
+
+        void appendUint32(std::vector<char> &bytes,uint32_t value);
+        void appendstring(std::vector<char> &bytes,const std::string& str);
     public:
         WriteAheadLog(const std::string& filename);
-        bool append(const Command& command);
+        void append(const Command& command);
         std::vector<Command> replay();
         ~WriteAheadLog();
-}
+};

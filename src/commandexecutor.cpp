@@ -1,4 +1,5 @@
 #include"commandexecutor.h"
+#include"writeaheadlog.h"
 #include"command.h"
 #include"database.h"
 #include<string>
