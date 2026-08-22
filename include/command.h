@@ -2,6 +2,10 @@
 #include<string>
 #include<optional>
 
+#ifdef DELETE
+#undef DELETE
+#endif
+
 enum class CommandType
 {
     SET,

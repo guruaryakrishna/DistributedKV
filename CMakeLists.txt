@@ -10,10 +10,17 @@ add_executable(
     src/main.cpp
     src/command.cpp
     src/parser.cpp
+    src/server.cpp
 )
 
 target_include_directories(
     DistributedKV
     PRIVATE
     include
+)
+
+target_link_libraries(
+    DistributedKV
+    PRIVATE
+    ws2_32
 )

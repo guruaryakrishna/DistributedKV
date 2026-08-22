@@ -1,6 +1,7 @@
 #pragma once
 #include<string>
 #include"database.h"
+#include"writeaheadlog.h"
 #include"command.h"
 
 class CommandExecutor

@@ -19,6 +19,9 @@ class WriteAheadLog
 
         void appendUint32(std::vector<char> &bytes,uint32_t value);
         void appendstring(std::vector<char> &bytes,const std::string& str);
+
+        uint32_t readUint32(std::ifstream& input);
+        std::string readstring(std::ifstream& input,uint32_t length);
     public:
         WriteAheadLog(const std::string& filename);
         void append(const Command& command);

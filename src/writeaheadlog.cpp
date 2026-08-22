@@ -94,3 +94,83 @@ void WriteAheadLog::append(const Command& command)
         throw std::runtime_error("Failed to write to WAL.");
     }
 }
+
+uint32_t WriteAheadLog::readUint32(std::ifstream& input)
+{
+    uint32_t value;
+    input.read(reinterpret_cast<char*>(&value),sizeof(value));
+    if(!input)
+    {
+        throw std::runtime_error("Cant read the input.");
+    }
+    return value;
+}
+
+std::string WriteAheadLog::readstring(std::ifstream& input,uint32_t length)
+{
+    std::string value(length,'\0');
+    input.read(&value[0],length);
+    if(!input)
+    {
+        throw std::runtime_error("Cant read the input.");
+    }
+    return value;
+}
+
+Command WriteAheadLog::deserializeWithValue(std::ifstream& input)
+{
+    uint8_t commandtype=0;
+    if(!input)
+    {
+        throw std::runtime_error("Failed to read input");
+    }
+    input.read(reinterpret_cast<char*>(&commandtype),sizeof(commandtype));
+    uint32_t keylen=readUint32(input);
+    uint32_t valuelen=readUint32(input);
+    uint32_t requestidlen=readUint32(input);
+    std::string key=readstring(input,keylen);
+    std::string value=readstring(input,valuelen);
+    std::string requestid=readstring(input,requestidlen);
+    return Command(static_cast<CommandType>(commandtype),key,value,requestid);
+}
+
+Command WriteAheadLog::deserializeWithoutValue(std::ifstream& input)
+{
+    uint8_t commandtype=0;
+    if(!input)
+    {
+        throw std::runtime_error("Failed to read input");
+    }
+    input.read(reinterpret_cast<char*>(&commandtype),sizeof(commandtype));
+    uint32_t keylen=readUint32(input);
+    uint32_t requestidlen=readUint32(input);
+    std::string key=readstring(input,keylen);
+    std::string requestid=readstring(input,requestidlen);
+    return Command(static_cast<CommandType>(commandtype),key,std::nullopt,requestid);
+}
+
+std::vector<Command> WriteAheadLog::replay()
+{
+    std::vector<Command> ans;
+    std::ifstream file(filename,std::ios::binary|std::ios::ate);
+    if(!file.is_open()) return ans;
+    std::streampos size=file.tellg();
+    file.seekg(0,std::ios::beg);
+
+
+    while(file.tellg()<size)
+    {
+        uint8_t commandtype=0;
+        file.read(reinterpret_cast<char*>(&commandtype),sizeof(commandtype));
+        file.seekg(-static_cast<std::streamoff>(sizeof(commandtype)),std::ios::cur);
+        if(static_cast<CommandType>(commandtype)==CommandType::SET)
+        {
+            ans.push_back(deserializeWithValue(file));
+        }
+        else if(static_cast<CommandType>(commandtype)==CommandType::DELETE)
+        {
+            ans.push_back(deserializeWithoutValue(file));
+        }
+    }
+    return ans;
+}
