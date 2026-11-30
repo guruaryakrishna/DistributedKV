@@ -1,11 +1,12 @@
 #include<iostream>
 #include<optional>
+#include<stdexcept>
 #include<winsock2.h>
 #include"server.h"
 #include"parser.h"
 #include"parserresult.h"
 
-Server::Server(int port):serversocket(INVALID_SOCKET),port(port),winsockinitialized(false)
+Server::Server(int port,const std::string& filename):serversocket(INVALID_SOCKET),port(port),winsockinitialized(false),storageEngine(filename)
 {
 }
 Server::~Server()
@@ -67,24 +68,27 @@ void Server::start()
         throw std::runtime_error("Listening failed.");
     }
     std::cout<<"Server is listening on port "<<port<<std::endl;
-    SOCKET clientsocket=accept(
-        serversocket,
-        nullptr,
-        nullptr
-    );
-    if(clientsocket==INVALID_SOCKET)
+    int count=1;
+    while(true)
     {
-        throw std::runtime_error("Accept failed.");
+        SOCKET clientsocket=accept(
+            serversocket,
+            nullptr,
+            nullptr
+        );
+        std::cout<<"client "<<count<<" connected."<<std::endl;
+        count++;
+        ClientConnection clientConnection(clientsocket,storageEngine);
+        clientConnection.handleClient();
     }
-    std::cout<<"client connected.";
-    closesocket(clientsocket);
 }
+
 std::string Server::processRequest(const std::string& request) const
 {
     ParseResult parseresult=Parser::parse(request);
     if(!parseresult.get_success())
     {
-        return *parseresult.get_error_message();
+        return parseresult.get_error_message().value_or("Parse failed");
     }
     return "Request Parsed Successfully ";
 }

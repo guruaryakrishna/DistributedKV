@@ -1,4 +1,5 @@
 #include<iostream>
+#include<cstddef>
 #include<vector>
 #include<string>
 #include<optional>
@@ -8,6 +9,7 @@
 #include"command.h"
 #include"parserresult.h"
 
+
 std::optional<CommandType> Parser::get_commandtype(const std::string& token)
 {
     static const std::unordered_map<std::string,CommandType> commandMap=
@@ -16,7 +18,7 @@ std::optional<CommandType> Parser::get_commandtype(const std::string& token)
         {"GET",CommandType::GET},
         {"DELETE",CommandType::DELETE}
     };
-    auto it=commandMap.find(token);
+    auto it=commandMap.find(token);// using auto because commandMap[token] wont work since it is const map 
     if(it!=commandMap.end()) return it->second;
     return std::nullopt;
 }
@@ -24,9 +26,9 @@ std::optional<CommandType> Parser::get_commandtype(const std::string& token)
 std::vector<std::string> Parser::tokenizer(const std::string& request)
 {
     std::vector<std::string> tokens;
-    std::istringstream stream(request);
+    std::istringstream stream(request);//Treating string as input stream
     std::string token;
-    while(stream>>token)
+    while(stream>>token)//splits the string according to the spaces like cin
     {
         tokens.push_back(token);
     }
@@ -52,7 +54,7 @@ ParseResult Parser::parse(const std::string &request)
         std::string error_message="No such Command type exist.";
         return ParseResult(false,error_message,std::nullopt);
     }
-    static const std::unordered_map<CommandType,int> ValidateMap=
+    static const std::unordered_map<CommandType,std::size_t> ValidateMap=
     {
         {CommandType::SET,3},
         {CommandType::GET,2},

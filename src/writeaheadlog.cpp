@@ -32,10 +32,7 @@ void WriteAheadLog::appendUint32(std::vector<char> &bytes,uint32_t value)
 
 void WriteAheadLog::appendstring(std::vector<char>& bytes,const std::string& str)
 {
-    for(int i=0;i<str.length();i++)
-    {
-        bytes.push_back(str[i]);
-    }
+    bytes.insert(bytes.end(),str.begin(),str.end());
 }
 
 std::vector<char> WriteAheadLog::serializeWithValue(const Command& command)
@@ -43,15 +40,16 @@ std::vector<char> WriteAheadLog::serializeWithValue(const Command& command)
     std::vector<char> bytes;
     uint8_t type=static_cast<uint8_t>(command.getCommandType());
     bytes.push_back(type);
+    std::string value=command.getValue().value_or("");
     uint32_t keylength=command.getKey().size();
-    uint32_t valuelength=command.getValue()->size();
+    uint32_t valuelength=value.size();
     uint32_t requestIdlength=command.getRequestID().size();
     appendUint32(bytes,keylength);
     appendUint32(bytes,valuelength);
     appendUint32(bytes,requestIdlength);
 
     appendstring(bytes,command.getKey());
-    appendstring(bytes,*command.getValue());
+    appendstring(bytes,value);
     appendstring(bytes,command.getRequestID());
     return bytes;
 }

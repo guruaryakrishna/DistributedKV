@@ -7,8 +7,6 @@
 
 CommandExecutor::CommandExecutor(DataBase& database,WriteAheadLog& wal):database(database),wal(wal)
 {
-    this->database=database;
-    this->wal=wal;
 }
 
 std::string CommandExecutor::executeSet(const std::string& key,const std::string& value)
@@ -37,10 +35,11 @@ std::string CommandExecutor::execute(const Command& command)
     switch(command.getCommandType())
     {
         case CommandType::SET:
-            return executeSet(command.getKey(),*command.getValue());
+            return executeSet(command.getKey(),command.getValue().value_or(""));
         case CommandType::GET:
             return executeGet(command.getKey());
         case CommandType::DELETE:
             return executeDelete(command.getKey());
     }
+    return "UNKNOWN COMMAND";
 }

@@ -4,6 +4,7 @@
 
 bool DataBase::set(const std::string& key,const std::string& value)
 {
+    if(data[key]==value) return false;
     data[key]=value;
     return true;
 }

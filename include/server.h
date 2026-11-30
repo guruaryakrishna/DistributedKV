@@ -3,6 +3,8 @@
 #ifndef SERVER_H
 #define SERVER_H
 #include<winsock2.h>
+#include"StorageEngine.h"
+#include"ClientConnection.h"
 
 class Server
 {
@@ -12,8 +14,9 @@ class Server
         bool isRunning=false;
         int totalRequests=0;
         bool winsockinitialized=false;
+        StorageEngine storageEngine;
     public:
-        Server(int port);
+        Server(int port,const std::string& filename);
         ~Server();
         void start();
         int getTotalRequests() const;

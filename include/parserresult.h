@@ -9,11 +9,12 @@ class ParseResult
         std::optional<std::string> error_message;
         std::optional<Command> command;
     public:
-        ParseResult(bool success,const std::optional<std::string> error_message,std::optional<Command> command)
+        ParseResult(
+            bool success,
+            std::optional<std::string> error_message,
+            std::optional<Command> command
+        ):success(success),error_message(std::move(error_message)),command(std::move(command))
         {
-            this->success=success;
-            if(error_message!=std::nullopt) this->error_message=error_message;
-            this->command=command;
         }
         bool get_success() const
         {
