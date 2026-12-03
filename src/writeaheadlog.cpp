@@ -23,11 +23,10 @@ WriteAheadLog::~WriteAheadLog()
 
 void WriteAheadLog::appendUint32(std::vector<char> &bytes,uint32_t value)
 {
-    bytes.insert(
-        bytes.end(),
-        reinterpret_cast<const char*>(&value),
-        reinterpret_cast<const char*>(&value)+sizeof(value)
-    );
+    bytes.push_back(static_cast<char>((value >> 24) & 0xFF));
+    bytes.push_back(static_cast<char>((value >> 16) & 0xFF));
+    bytes.push_back(static_cast<char>((value >> 8) & 0xFF));
+    bytes.push_back(static_cast<char>(value & 0xFF));
 }
 
 void WriteAheadLog::appendstring(std::vector<char>& bytes,const std::string& str)
@@ -95,11 +94,16 @@ void WriteAheadLog::append(const Command& command)
 
 uint32_t WriteAheadLog::readUint32(std::ifstream& input)
 {
-    uint32_t value;
-    input.read(reinterpret_cast<char*>(&value),sizeof(value));
-    if(!input)
+    uint32_t value=0;
+    for(int i=3;i>=0;i--)
     {
-        throw std::runtime_error("Cant read the input.");
+        unsigned char byte;
+        input.read(reinterpret_cast<char*>(&byte),1);
+        if(!input)
+        {
+            throw std::runtime_error("Cant read the input.");
+        }
+        value=value|((static_cast<uint32_t>(byte))<<(8*i));
     }
     return value;
 }
@@ -153,14 +157,44 @@ std::vector<Command> WriteAheadLog::replay()
     std::ifstream file(filename,std::ios::binary|std::ios::ate);
     if(!file.is_open()) return ans;
     std::streampos size=file.tellg();
-    file.seekg(0,std::ios::beg);
-
-
-    while(file.tellg()<size)
+    if(size==std::streampos(-1))
     {
+        throw std::runtime_error("Invalid position by WAL");
+    }
+    file.seekg(0,std::ios::beg);
+    if(!file)
+    {
+        throw std::runtime_error("Failed to seek to beggining of WAL.");
+    }
+
+
+    std::streampos currpos;
+    while(true)
+    {
+        currpos=file.tellg();
+
+        if(currpos==std::streampos(-1))
+        {
+            throw std::runtime_error("Invalid position by WAL");
+        }
+        if(currpos>=size)
+        {
+            break;
+        }
+
         uint8_t commandtype=0;
         file.read(reinterpret_cast<char*>(&commandtype),sizeof(commandtype));
+        if(!file)
+        {
+            throw std::runtime_error("Failed to read command type from the WAL.");
+        }
+
         file.seekg(-static_cast<std::streamoff>(sizeof(commandtype)),std::ios::cur);
+        if(!file)
+        {
+            throw std::runtime_error("Failed to seek backward in WAL.");
+        }
+
         if(static_cast<CommandType>(commandtype)==CommandType::SET)
         {
             ans.push_back(deserializeWithValue(file));
@@ -169,6 +203,39 @@ std::vector<Command> WriteAheadLog::replay()
         {
             ans.push_back(deserializeWithoutValue(file));
         }
+        else
+        {
+            throw std::runtime_error("Invalid command in WAL.");
+        }
     }
     return ans;
+}
+
+bool WriteAheadLog::validateRecord(std::ifstream &input,CommandType type)
+{
+    if(type==CommandType::SET)
+    {
+        std::streampos current=input.tellg();
+        if(current==std::streampos(-1))
+        {
+            throw std::runtime_error("Failed to find the position.");
+        }
+        input.seekg(0,std::ios::end);
+        if(!input)
+        {
+            throw std::runtime_error("Failed to seek forward.");
+        }
+        std::streampos end=input.tellg();
+        if(end==std::streampos(-1))
+        {
+            throw std::runtime_error("Failed to find the end position.");
+        }
+        std::streampos remaining=end-current;
+        input.seekg(current,std::ios::beg);
+        if(!input)
+        {
+            throw std::runtime_error("Failed to seek backward.");
+        }
+    }
+    return true;
 }

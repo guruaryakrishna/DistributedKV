@@ -1,15 +1,11 @@
 #include"StorageEngine.h"
 
-StorageEngine::StorageEngine(const std::string& filename):dataBase(),WAL(filename)
+StorageEngine::StorageEngine(const std::string& filename):dataBase(),WAL(filename),commandExecutor(dataBase,WAL)
 {
 }
 
-DataBase& StorageEngine::getDataBase()
+std::string StorageEngine::execute(const Command& command)
 {
-    return this->dataBase;
-}
-
-WriteAheadLog& StorageEngine::getWAL()
-{
-    return this->WAL;
+    std::lock_guard<std::mutex> lock(storageMutex);
+    return commandExecutor.execute(command);
 }

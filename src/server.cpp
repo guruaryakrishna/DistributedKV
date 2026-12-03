@@ -2,6 +2,7 @@
 #include<optional>
 #include<stdexcept>
 #include<winsock2.h>
+#include<thread>
 #include"server.h"
 #include"parser.h"
 #include"parserresult.h"
@@ -9,6 +10,7 @@
 Server::Server(int port,const std::string& filename):serversocket(INVALID_SOCKET),port(port),winsockinitialized(false),storageEngine(filename)
 {
 }
+
 Server::~Server()
 {
     if(serversocket!=INVALID_SOCKET)
@@ -21,10 +23,12 @@ Server::~Server()
         winsockinitialized=false;
     }
 }
+
 int Server::getTotalRequests() const
 {
     return totalRequests;
 }
+
 void Server::start()
 {
     WSADATA WSAData;
@@ -76,10 +80,31 @@ void Server::start()
             nullptr,
             nullptr
         );
+        if(clientsocket == INVALID_SOCKET)
+        {
+            int error = WSAGetLastError();
+            std::cerr << "Accept failed: " << error << std::endl;
+            continue;
+        }
         std::cout<<"client "<<count<<" connected."<<std::endl;
         count++;
-        ClientConnection clientConnection(clientsocket,storageEngine);
-        clientConnection.handleClient();
+        std::thread clientThread(
+            [this, clientsocket]()
+            {
+                try
+                {
+                    ClientConnection clientConnection(clientsocket, storageEngine);
+                    clientConnection.handleClient();
+                }
+                catch(const std::exception& e)
+                {
+                    std::cerr << "Client error: " << e.what() << std::endl;
+                    closesocket(clientsocket);
+                }
+            }
+        );
+        
+        clientThread.detach();
     }
 }
 

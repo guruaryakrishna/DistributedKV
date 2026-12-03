@@ -9,6 +9,9 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 add_executable(
     DistributedKV
     src/main.cpp
+    src/ClientConnection.cpp
+    src/FrameDecoder.cpp
+    src/StorageEngine.cpp
     src/command.cpp
     src/commandexecutor.cpp
     src/database.cpp
@@ -28,4 +31,25 @@ target_link_libraries(
     DistributedKV
     PRIVATE
     ws2_32
+)
+
+add_executable(
+    Client
+    tools/client/Client.cpp
+    tools/client/CommandEncoder.cpp
+    tools/client/RequestIDGenerator.cpp
+)
+
+target_include_directories(
+    Client
+    PRIVATE
+    include
+    tools/client
+)
+
+target_link_libraries(
+    Client
+    PRIVATE
+    ws2_32
+    Rpcrt4
 )

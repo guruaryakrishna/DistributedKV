@@ -12,7 +12,7 @@ using namespace std;
 int main()
 {
     cout<<"DISTRIBUTED KEY-VALUE STORE STARTED"<<endl;
-    Server server(8080);
+    Server server(8080,"data.wal");
     server.start();
     return 0;
 }

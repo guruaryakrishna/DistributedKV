@@ -14,10 +14,9 @@ class ClientConnection
         SOCKET clientsocket;
         StorageEngine& storageEngine;
         MessageFramer messageFramer;
-        CommandExecutor commandExecutor;
     public:
         ClientConnection(SOCKET clientsocket,StorageEngine &storageEngine);
-        std::string handleClient();
+        void handleClient();
         void closeConnection();
         ~ClientConnection();
 };

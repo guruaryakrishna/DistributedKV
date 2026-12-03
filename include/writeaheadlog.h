@@ -22,6 +22,8 @@ class WriteAheadLog
 
         uint32_t readUint32(std::ifstream& input);
         std::string readstring(std::ifstream& input,uint32_t length);
+
+        bool validateRecord(std::ifstream &input,CommandType type);
     public:
         WriteAheadLog(const std::string& filename);
         void append(const Command& command);
