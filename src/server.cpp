@@ -71,6 +71,9 @@ void Server::start()
     {
         throw std::runtime_error("Listening failed.");
     }
+
+    storageEngine.replay();
+
     std::cout<<"Server is listening on port "<<port<<std::endl;
     int count=1;
     while(true)

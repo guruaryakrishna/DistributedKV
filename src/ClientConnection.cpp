@@ -76,6 +76,7 @@ void ClientConnection::handleClient()
                 throw std::runtime_error("Parsing failed : "+error_message.value_or("Unknown error"));
             }
             Command command=*parseResult.get_command();
+            storageEngine.append(command);
             std::string result = storageEngine.execute(command);
             uint32_t value=result.size();
             std::vector<char> bytes(4);

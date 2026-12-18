@@ -17,4 +17,6 @@ class StorageEngine
     public:
         explicit StorageEngine(const std::string& filename);
         std::string execute(const Command& command);
+        void append(const Command& command);
+        void replay();
 };

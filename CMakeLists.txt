@@ -6,6 +6,9 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+set(KV_DATA_DIR "${CMAKE_SOURCE_DIR}/data")
+file(MAKE_DIRECTORY "${KV_DATA_DIR}")
+
 add_executable(
     DistributedKV
     src/main.cpp
@@ -25,6 +28,12 @@ target_include_directories(
     DistributedKV
     PRIVATE
     include
+)
+
+target_compile_definitions(
+    DistributedKV
+    PRIVATE
+    KV_DATA_DIR="${KV_DATA_DIR}"
 )
 
 target_link_libraries(
